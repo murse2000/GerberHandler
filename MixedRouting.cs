@@ -164,14 +164,14 @@ internal static class MixedRouting
         {
             foreach (var bridge in candidates.OrderBy(item => item.End - item.Start))
             {
-                var run = Available(bridge).Where(span => span.End - span.Start >= 2 * reserve +
-                        (routing.TabsPerEdge - 1) * (routing.TabWidth + routing.CutterDiameter))
+                var run = Available(bridge, RoutedPanel.ProfileTolerance).Where(span => span.End - span.Start >= 2 * reserve)
                     .OrderByDescending(span => span.End - span.Start).FirstOrDefault();
                 if (run.End <= run.Start)
                     continue;
-                for (var index = 0; index < routing.TabsPerEdge; index++)
-                    AddTab(bridge, routing.TabsPerEdge == 1 ? (run.Start + run.End) / 2 : run.Start + reserve +
-                        index * (run.End - run.Start - 2 * reserve) / (routing.TabsPerEdge - 1));
+                var free = run.End - run.Start - 2 * reserve;
+                var count = RoutedPanel.TabsThatFit(free, routing);
+                for (var index = 0; index < count; index++)
+                    AddTab(bridge, count == 1 ? (run.Start + run.End) / 2 : run.Start + reserve + index * free / (count - 1));
             }
         }
 

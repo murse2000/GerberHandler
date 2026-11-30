@@ -118,7 +118,7 @@
                         <StackPanel Margin="0,0,8,0"><TextBlock Text="보드–레일 간격 (mm)" /><TextBox x:Name="RailChannel" Text="3" /></StackPanel>
                         <StackPanel><TextBlock Text="라우터 지름 (mm)" /><TextBox x:Name="CutterDiameter" Text="2" /></StackPanel>
                         <StackPanel Margin="0,0,8,0"><TextBlock Text="탭 폭 (mm)" /><TextBox x:Name="TabWidth" Text="5" /></StackPanel>
-                        <StackPanel><TextBlock Text="변당 탭 수" /><TextBox x:Name="TabsPerEdge" Text="2" /></StackPanel>
+                        <StackPanel><TextBlock Text="변당 최대 탭 수" /><TextBox x:Name="TabsPerEdge" Text="2" /></StackPanel>
                         <StackPanel Margin="0,0,8,0"><TextBlock Text="타공 지름 (mm)" /><TextBox x:Name="BiteDiameter" Text="0.5" /></StackPanel>
                         <StackPanel><TextBlock Text="타공 피치 (mm)" /><TextBox x:Name="BitePitch" Text="0.9" /></StackPanel>
                     </UniformGrid>

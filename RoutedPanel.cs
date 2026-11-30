@@ -77,15 +77,16 @@ internal sealed record RoutedPanel(IReadOnlyList<CamLine> Profile, IReadOnlyList
         void AddTabs(bool vertical, decimal start, decimal end, decimal move, (decimal Start, decimal End)[] ranges, bool firstBoard, bool secondBoard)
         {
             var reserve = dimensions.TabWidth / 2 + dimensions.CutterDiameter;
-            var run = ranges.Where(range => range.End - range.Start >= 2 * reserve +
-                (dimensions.TabsPerEdge - 1) * (dimensions.TabWidth + dimensions.CutterDiameter))
+            var run = ranges.Where(range => range.End - range.Start >= 2 * reserve)
                 .OrderByDescending(range => range.End - range.Start).FirstOrDefault();
             if (run.End <= run.Start)
                 throw new InvalidDataException("보드의 마주 보는 직선 외곽에 탭을 배치할 공간이 없습니다. 탭 폭이나 개수를 줄이세요.");
-            for (var index = 0; index < dimensions.TabsPerEdge; index++)
+            var free = run.End - run.Start - 2 * reserve;
+            var count = TabsThatFit(free, dimensions);
+            for (var index = 0; index < count; index++)
             {
-                var center = move + (dimensions.TabsPerEdge == 1 ? (run.Start + run.End) / 2
-                    : run.Start + reserve + index * (run.End - run.Start - 2 * reserve) / (dimensions.TabsPerEdge - 1));
+                var center = move + (count == 1 ? (run.Start + run.End) / 2
+                    : run.Start + reserve + index * free / (count - 1));
                 var half = dimensions.TabWidth / 2;
                 // 소량 겹쳐 결합한 뒤 합집합으로 보드와 탭을 하나의 외곽으로 만든다.
                 var overlap = Math.Min(dimensions.CutterDiameter / 4, .2m);
@@ -106,6 +107,13 @@ internal sealed record RoutedPanel(IReadOnlyList<CamLine> Profile, IReadOnlyList
                 }
             }
         }
+    }
+
+    internal static int TabsThatFit(decimal free, RoutingOptions routing)
+    {
+        // 공구 지름과 같은 폭의 통로는 외곽 보정에서 닫히므로 근사 오차만큼 여유를 둔다.
+        var spacing = routing.TabWidth + routing.CutterDiameter + ProfileTolerance;
+        return (int)Math.Min(routing.TabsPerEdge, 1 + decimal.Floor(free / spacing));
     }
 
     internal static (Path64 Outer, Paths64 Cutouts) SplitProfile(IReadOnlyList<CamShape> outline)

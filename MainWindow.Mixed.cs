@@ -113,17 +113,30 @@ public partial class MainWindow
         CommitMixed(next, index);
     });
 
-    private void CommitMixed(IReadOnlyList<MixedBoard> next, int selection, IReadOnlyList<MixedTab>? restoredTabs = null)
+    private void CommitMixed(IReadOnlyList<MixedBoard> next, int selection, Project? restored = null)
     {
         var previousTabs = mixedTabs;
-        var nextTabs = restoredTabs ?? (next.SequenceEqual(mixedBoards) ? previousTabs : null);
-        var options = ReadOptions() with { MixedTabs = nextTabs };
-        _ = MixedPanel.Placement(next, options);
-        RenderMixed(next, options, selection);
+        var options = ReadOptions();
+        var (bounds, panel) = MixedPanel.Placement(next, options);
+        var nextTabs = restored?.MixedTabs;
+        RoutedPanel? route = null;
+        if (restored is null && previousTabs is not null && next.Count == mixedBoards.Count)
+        {
+            nextTabs = previousTabs;
+            if (!next.SequenceEqual(mixedBoards))
+            {
+                var routing = options.Routing ?? ReadRoutingOptions();
+                var (routedBounds, routedPanel) = options.Routing is not null ? (bounds, panel) :
+                    MixedPanel.Placement(next, options with { Routing = routing });
+                route = MixedRouting.Reposition(mixedBoards, next, options with { Routing = routing }, routing, routedBounds, routedPanel);
+                nextTabs = route.MixedTabs;
+            }
+        }
+        RenderMixed(next, options with { MixedTabs = nextTabs }, selection, preparedRoute: route);
         mixedBoards = next;
         mixedTabs = nextTabs;
-        if (previousTabs is not null && nextTabs is null)
-            StatusLabel.Text += " · 보드 배치가 바뀌어 자동 탭으로 초기화했습니다.";
+        if (restored is null && previousTabs is not null && nextTabs is null)
+            StatusLabel.Text += " · 보드 목록이 바뀌어 자동 탭으로 초기화했습니다.";
         source = next[0].Input;
         roleOverrides = next[0].RoleOverrides;
         lastInputPath = source.SourcePath;
@@ -228,7 +241,7 @@ public partial class MainWindow
         SetProfiles(project.Profile);
         ApplyOptions(project.Options);
         MixedGap.Text = Number(project.MixedGap);
-        CommitMixed(boards, 0, project.MixedTabs);
+        CommitMixed(boards, 0, project);
         projectPath = path;
         saved = null;
         savedLayout = null;

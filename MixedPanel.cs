@@ -40,6 +40,16 @@ internal sealed record MixedBoard(CamInput Input, CamPoint Origin)
         Width = SwapsAxes ? shape.Height : shape.Width,
         Height = SwapsAxes ? shape.Width : shape.Height
     };
+
+    internal CamPoint Follow(MixedBoard previous, CamPoint point)
+    {
+        var before = previous.Bounds;
+        var after = Bounds;
+        var turn = this with { QuarterTurns = (QuarterTurns - previous.QuarterTurns + 4) % 4 };
+        var local = turn.RotateVector(new(point.X - before.MinX - before.Width / 2,
+            point.Y - before.MinY - before.Height / 2));
+        return new(after.MinX + after.Width / 2 + local.X, after.MinY + after.Height / 2 + local.Y);
+    }
 }
 
 internal static class MixedPanel

@@ -8,6 +8,7 @@ internal sealed record RoutedPanel(IReadOnlyList<CamLine> Profile, IReadOnlyList
     internal IReadOnlyList<MixedTab> MixedTabs { get; init; } = [];
     private const decimal UnitsPerMm = 1_000_000m;
     private const long ArcTolerance = 5_000;
+    internal const decimal ProfileTolerance = ArcTolerance / UnitsPerMm;
 
     internal static RoutedPanel Build(CamInput input, PanelOptions options, RoutingOptions dimensions, CamBounds boards, CamBounds panel)
     {

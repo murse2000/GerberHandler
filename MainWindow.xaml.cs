@@ -656,9 +656,11 @@ public partial class MainWindow : Window
         FillGaps = TabRouting.IsChecked != true && FillGaps.IsChecked == true,
         MapTwoLayerBoardsToOuterCopper = MapOuterCopper.IsChecked == true,
         MixedTabs = mixedTabs,
-        Routing = TabRouting.IsChecked == true ? new RoutingOptions(ReadNumber(RailChannel.Text), ReadNumber(CutterDiameter.Text),
-            ReadNumber(TabWidth.Text), PositiveInteger(TabsPerEdge), ReadNumber(BiteDiameter.Text), ReadNumber(BitePitch.Text)) : null
+        Routing = TabRouting.IsChecked == true ? ReadRoutingOptions() : null
     };
+
+    private RoutingOptions ReadRoutingOptions() => new(ReadNumber(RailChannel.Text), ReadNumber(CutterDiameter.Text),
+        ReadNumber(TabWidth.Text), PositiveInteger(TabsPerEdge), ReadNumber(BiteDiameter.Text), ReadNumber(BitePitch.Text));
 
     private void ApplyOptions(PanelOptions options)
     {
